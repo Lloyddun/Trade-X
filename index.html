@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trade-X | Plateforme d'Investissement</title>
+    
+    <style>
+        /* --- 1. DESIGN SYSTEM (Intouché) --- */
+        :root {
+            --primary: #DC2626; --primary-dark: #991B1B; --primary-glow: rgba(220, 38, 38, 0.4);
+            --success: #10B981; --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444; --danger-bg: rgba(239, 68, 68, 0.15);
+            --warning: #F59E0B; --warning-bg: rgba(245, 158, 11, 0.15);
+            --bg-dark: #0f172a; --bg-darker: #020617;
+            --glass: rgba(30, 41, 59, 0.95); --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #FFFFFF; --text-muted: #94A3B8;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --radius-input: 12px;
+            --radius-card: 20px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-darker);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.03) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+            padding-bottom: 80px; /* Espace pour la barre de navigation */
+        }
+
+        /* --- COMPOSANTS UI --- */
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; }
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+        
+        .text-gradient { background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+        .text-danger { color: var(--danger); }
+        .text-muted { color: var(--text-muted); }
+        .font-bold { font-weight: 700; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .mb-2 { margin-bottom: 0.5rem; } .mb-4 { margin-bottom: 1rem; } .mt-4 { margin-top: 1rem; }
+
+        /* BOUTONS */
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--bg-darker); border: 1px solid var(--glass-border); color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .btn-accent { background: var(--primary); color: white; box-shadow: 0 4px 15px var(--primary-glow); }
+        .btn-whatsapp { background: #25D366; color: white; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); margin-bottom: 15px; }
+        .btn-outline { background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); }
+        .btn-disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); background: #333 !important; color: #888 !important; border: 1px solid #444 !important; }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; width: auto; }
+
+        /* INPUTS */
+        .input-group { margin-bottom: 15px; }
+        .input-field { 
+            width: 100%; padding: 16px; 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid var(--glass-border); 
+            border-radius: var(--radius-input); 
+            color: white; font-size: 1rem; font-family: inherit;
+        }
+        .input-field:focus { border-color: var(--primary); background: rgba(255,255,255,0.1); }
+        select.input-field { appearance: none; }
+        
+        /* INPUT PIN */
+        .pin-box {
+            background: rgba(252, 211, 77, 0.1);
+            border: 1px solid rgba(252, 211, 77, 0.3);
+            border-radius: 12px; padding: 20px; text-align: center;
+        }
+        .pin-input {
+            width: 100%; background: white; color: #333; font-size: 1.5rem;
+            letter-spacing: 10px; text-align: center; border: none; border-radius: 8px; padding: 10px; font-weight: bold;
+        }
+
+        /* CARTE PROFIL */
+        .profile-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 24px; padding: 24px; position: relative; color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4); margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05); min-height: 200px;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .pc-main-bal { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+
+        /* MARKET ITEM */
+        .market-item {
+            display: flex; align-items: center; padding: 16px; position: relative;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+            border-radius: 20px; margin-bottom: 12px; cursor: pointer; transition: 0.2s;
+        }
+        .market-item:active { transform: scale(0.98); background: rgba(255,255,255,0.05); }
+        .market-icon-box {
+            width: 48px; height: 48px; background: rgba(220, 38, 38, 0.1); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; margin-right: 16px; font-size: 1.2rem;
+        }
+        .market-badge {
+            position: absolute; top: 16px; right: 16px; background: var(--success-bg); color: var(--success);
+            padding: 4px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+        }
+
+        /* HISTORIQUE & ADMIN */
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .tx-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+        .status-badge { padding: 3px 8px; border-radius: 12px; font-size: 0.65rem; font-weight: bold; text-transform: uppercase; }
+        .status-approved, .status-success { background: var(--success-bg); color: var(--success); }
+        .status-pending { background: var(--warning-bg); color: var(--warning); }
+        .status-rejected { background: var(--danger-bg); color: var(--danger); }
+        
+        .admin-stat-card { background: rgba(30, 41, 59, 0.8); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); }
+        
+        /* TABLEAU ADMIN */
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .admin-table th { text-align: left; color: var(--text-muted); padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .admin-table td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* NAVIGATION */
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(15px); border-top: 1px solid var(--glass-border); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; }
+        .nav-item { color: var(--text-muted); text-decoration: none; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.3s; flex: 1; }
+        .nav-item.active { color: var(--primary); border-top: 2px solid var(--primary); margin-top: -13px; padding-top: 13px; background: linear-gradient(to bottom, rgba(220,38,38,0.1), transparent); }
+
+        /* ALERTS & MODALS */
+        .alert-box { padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 0.85rem; line-height: 1.4; border: 1px solid; }
+        .alert-info { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #d1fae5; }
+        .alert-danger { background: rgba(220, 38, 38, 0.15); border-color: rgba(220, 38, 38, 0.4); color: #fecaca; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+        .modal-overlay.open { display: flex; animation: slideUp 0.3s; }
+        .modal-content { width: 100%; max-width: 600px; background: #1e293b; border-radius: 24px 24px 0 0; padding: 24px; border-top: 1px solid var(--glass-border); max-height: 90vh; overflow-y: auto; }
+
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast { background: #1e293b; border-left: 4px solid var(--primary); padding: 16px; margin-bottom: 10px; border-radius: 8px; color: white; animation: slideIn 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .animate-in { animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING -->
+    <div id="app-loader" style="position:fixed; inset:0; background:var(--bg-darker); z-index:1000; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+        <svg width="80" height="80" viewBox="0 0 100 100" fill="none" style="animation: pulse 1s infinite;">
+            <rect width="100" height="100" rx="20" fill="#1e293b"/>
+            <path d="M30 30H70M50 30V70" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/>
+            <path d="M70 70L30 30" stroke="white" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <p class="mt-4 text-muted text-xs">Connexion Serveur...</p>
+        <style>@keyframes pulse { 0% { transform: scale(0.95); } 50% { transform: scale(1.05); } 100% { transform: scale(0.95); } }</style>
+    </div>
+
+    <div id="toast-container"></div>
+    <div id="app"></div>
+
+    <!-- GLOBAL MODAL -->
+    <div id="global-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex-between mb-4">
+                <h3 class="text-white font-bold" style="font-size: 1.3rem;" id="modal-title">Titre</h3>
+                <button onclick="window.App.closeModal()" style="background:rgba(255,255,255,0.1);border:none;color:white;width:30px;height:30px;border-radius:50%;">✕</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // --- CONFIGURATION FIREBASE ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyChwneppxshEKiaEgVXC9UOsRLrXayT7YE",
+          authDomain: "investi-pro-f4ac0.firebaseapp.com",
+          projectId: "investi-pro-f4ac0",
+          storageBucket: "investi-pro-f4ac0.firebasestorage.app",
+          messagingSenderId: "322552668380",
+          appId: "1:322552668380:web:98c4ab7638102c36d75419"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Collections
+        const USERS_COL_NAME = 'tradex_users_final';
+        const REQ_COL_NAME = 'tradex_requests_final';
+
+        const USERS_COL = collection(db, USERS_COL_NAME);
+        const REQ_COL = collection(db, REQ_COL_NAME);
+
+        /* --- CONFIGURATION METIER --- */
+        const ADMIN_CREDS = { id: '076225865', pass: '1705' };
+        
+        // 11 PLANS 
+        const PLANS = [
+            { id: 1, name: "Volatility Deriv", price: 5, dailyRate: 0.03, roi: 120, icon: "🥉", comm: 0.5 },
+            { id: 2, name: "Pack Découverte", price: 8, dailyRate: 0.035, roi: 125, icon: "🌱", comm: 0.8 },
+            { id: 3, name: "Bronze", price: 15, dailyRate: 0.04, roi: 130, icon: "🧱", comm: 1.5 },
+            { id: 4, name: "Silver", price: 25, dailyRate: 0.045, roi: 135, icon: "🥈", comm: 2.5 },
+            { id: 5, name: "Gold", price: 50, dailyRate: 0.05, roi: 140, icon: "🥇", comm: 5 },
+            { id: 6, name: "Platinum", price: 80, dailyRate: 0.055, roi: 145, icon: "💍", comm: 8 },
+            { id: 7, name: "Diamond", price: 150, dailyRate: 0.06, roi: 150, icon: "💎", comm: 15 },
+            { id: 8, name: "Ruby", price: 250, dailyRate: 0.065, roi: 160, icon: "🔴", comm: 25 },
+            { id: 9, name: "Emerald", price: 400, dailyRate: 0.07, roi: 170, icon: "🟢", comm: 40 },
+            { id: 10, name: "Sapphire", price: 600, dailyRate: 0.075, roi: 180, icon: "🔵", comm: 60 },
+            { id: 11, name: "King", price: 770, dailyRate: 0.08, roi: 200, icon: "👑", comm: 80 },
+        ];
+
+        // --- MODIFICATION: SUPPRESSION DU GABON ---
+        const CEMAC_DATA = {
+            "CM": { name: "Cameroun 🇨🇲", rate: 655, operators: ["Orange Money", "MTN Money"] },
+            "CG": { name: "Congo 🇨🇬", rate: 2200, operators: ["Airtel", "MTN"] },
+            "GQ": { name: "Guinée Eq. 🇬🇶", rate: 8600, operators: ["Muni", "Gecomsa"] },
+            "TD": { name: "Tchad 🇹🇩", rate: 659, operators: ["Moov", "Airtel"] },
+            "CF": { name: "RCA 🇨🇫", rate: 655, operators: ["Orange", "Telecel"] }
+        };
+
+        /* --- LOGIQUE HORAIRE --- */
+        const Schedule = {
+            isOpen() {
+                const now = new Date();
+                // GMT+1 (Pour Cameroun/Congo/etc)
+                const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                const date = new Date(utc + (3600000 * 1));
+                const day = date.getDay(); // 0=Dim, 1=Lun, etc.
+                const h = date.getHours();
+
+                // Dimanche (10h - 17h)
+                if (day === 0) {
+                    return (h >= 10 && h < 17);
+                }
+                // Samedi
+                if (day === 6) {
+                    return (h >= 13 && h < 19);
+                }
+                // Semaine
+                if (day >= 1 && day <= 2) { // Lun-Mar
+                    return (h >= 8 && h < 10) || (h >= 20 && h < 22);
+                }
+                if (day >= 3 && day <= 4) { // Mer-Jeu
+                    return (h >= 7 && h < 8) || (h >= 20 && h < 22);
+                }
+                if (day === 5) { // Ven
+                    return (h >= 7 && h < 11) || (h >= 20 && h < 22);
+                }
+                return false;
+            }
+        };
+
+        /* --- UTILS --- */
+        const Utils = {
+            fmtUSD: (n) => '$' + new Intl.NumberFormat('en-US').format(n),
+            fmtFCFA: (val) => new Intl.NumberFormat('fr-FR').format(Math.floor(val)) + ' FCFA',
+            calcFCFA: (usd, countryCode) => Math.floor(usd * (CEMAC_DATA[countryCode]?.rate || 0)),
+            calcNetWithdraw: (usd, countryCode) => Math.floor((usd * (CEMAC_DATA[countryCode]?.rate || 0)) * 0.875),
+            toast: (msg, type='success') => {
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.style.borderLeftColor = type === 'error' ? '#ef4444' : '#10b981';
+                t.innerText = msg;
+                document.getElementById('toast-container').appendChild(t);
+                setTimeout(() => t.remove(), 3000);
+            }
+        };
+
+        /* --- STORE --- */
+        const Store = {
+            currentUser: null,
+            isAdmin: false,
+            usersList: [],
+            requestList: [],
+            
+            async init() {
+                await signInAnonymously(auth);
+
+                onSnapshot(USERS_COL, (snap) => {
+                    this.usersList = snap.docs.map(d => ({ _id: d.id, ...d.data() }));
+                    if (this.currentUser && !this.isAdmin) {
+                        const me = this.usersList.find(u => u.id === this.currentUser.id);
+                        if (me) {
+                            this.currentUser = me;
+                            this.checkDailyPay(me);
+                        }
+                    }
+                    window.App.render();
+                });
+
+                onSnapshot(REQ_COL, (snap) => {
+                    this.requestList = snap.docs.map(d => ({ _id: d.id, ...d.data() }));
+                    this.requestList.sort((a, b) => b.timestamp - a.timestamp);
+                    window.App.render();
+                });
+                
+                document.getElementById('app-loader').style.display = 'none';
+                window.App.render();
+            },
+
+            async checkDailyPay(user) {
+                const today = new Date().toLocaleDateString();
+                if (user.lastPaidDate !== today) {
+                    const activeInvestments = this.requestList.filter(r => 
+                        r.displayId === user.id && 
+                        r.type === 'investment' && 
+                        r.status === 'approved'
+                    );
+                    
+                    let dailyGain = 0;
+                    activeInvestments.forEach(inv => {
+                        const plan = PLANS.find(p => `Invest: ${p.name}` === inv.details);
+                        if (plan) dailyGain += plan.price * plan.dailyRate;
+                    });
+
+                    if (dailyGain > 0) {
+                        await updateDoc(doc(USERS_COL, user._id), {
+                            balance: user.balance + dailyGain,
+                            lastPaidDate: today
+                        });
+                        await addDoc(REQ_COL, {
+                            userId: user._id, displayId: user.id,
+                            userName: `${user.lastName} ${user.firstName}`,
+                            userCountry: user.country, type: 'deposit',
+                            amountUSD: dailyGain, amountFCFA: 0,
+                            operator: 'Système', details: 'Revenu Quotidien',
+                            status: 'approved', timestamp: Date.now(),
+                            date: new Date().toLocaleString()
+                        });
+                        Utils.toast(`Revenu du jour: +${Utils.fmtUSD(dailyGain)}`);
+                    }
+                }
+            },
+
+            async login(id, pass) {
+                if (id === ADMIN_CREDS.id && pass === ADMIN_CREDS.pass) {
+                    this.isAdmin = true;
+                    this.currentUser = { firstName: 'Admin' };
+                    return { success: true, type: 'admin' };
+                }
+                const user = this.usersList.find(u => (u.phone === id || u.lastName.toLowerCase() === id.toLowerCase()) && u.password === pass);
+                if (user) {
+                    if (user.isBlocked) return { success: false, msg: 'Compte bloqué.' };
+                    this.isAdmin = false;
+                    this.currentUser = user;
+                    return { success: true, type: 'user' };
+                }
+                return { success: false, msg: 'Identifiants incorrects' };
+            },
+
+            async register(data) {
+                const exists = this.usersList.find(u => u.phone === data.phone || (u.lastName.toLowerCase() === data.lastName.toLowerCase() && u.firstName.toLowerCase() === data.firstName.toLowerCase()));
+                if(exists) return { success: false, msg: 'Ce compte existe déjà.' };
+
+                const generatedId = "ID" + Math.floor(100000 + Math.random() * 900000);
+                
+                // --- MODIFICATION: PARRAINAGE UNIVERSEL ---
+                const urlParams = new URLSearchParams(window.location.search);
+                const refPhone = urlParams.get('ref');
+                let sponsorId = null;
+
+                if (refPhone) {
+                    const sponsor = this.usersList.find(u => u.phone === refPhone);
+                    if (sponsor) {
+                        // Suppression des vérifications géographiques
+                        sponsorId = sponsor.id;
+                    }
+                }
+
+                // --- MODIFICATION: BONUS DE BIENVENUE 0.31$ ---
+                const newUser = {
+                    ...data, id: generatedId, balance: 0.31, isBlocked: false, sponsorId: sponsorId,
+                    lastPaidDate: '', createdAt: new Date().toISOString()
+                };
+
+                const docRef = await addDoc(USERS_COL, newUser);
+                await this.createRequest('deposit', 0.31, 0, 'System', '', 'Bonus Bienvenue', 'approved', docRef.id, generatedId, newUser);
+
+                this.currentUser = { ...newUser, _id: docRef.id };
+                this.isAdmin = false;
+                return { success: true };
+            },
+
+            async createRequest(type, amountUSD, amountFCFA, operator, number, details, status='pending', userId=null, displayId=null, userData=null) {
+                const u = userData || this.currentUser;
+                const uId = userId || u._id;
+                const dId = displayId || u.id;
+
+                await addDoc(REQ_COL, {
+                    userId: uId, displayId: dId, userName: `${u.lastName} ${u.firstName}`, userCountry: u.country,
+                    type, amountUSD, amountFCFA, operator, number, details, status,
+                    timestamp: Date.now(), date: new Date().toLocaleString()
+                });
+            },
+
+            async addInvestment(planId) {
+                const plan = PLANS.find(p => p.id === planId);
+                if (this.currentUser.balance >= plan.price) {
+                    await updateDoc(doc(USERS_COL, this.currentUser._id), { balance: this.currentUser.balance - plan.price });
+                    await this.createRequest('investment', plan.price, 0, 'System', '', `Invest: ${plan.name}`, 'approved');
+                    
+                    if (this.currentUser.sponsorId) {
+                        const q = query(USERS_COL, where("id", "==", this.currentUser.sponsorId));
+                        const snap = await getDocs(q);
+                        if (!snap.empty) {
+                            const sp = snap.docs[0];
+                            await updateDoc(sp.ref, { balance: sp.data().balance + plan.comm });
+                            await addDoc(REQ_COL, {
+                                userId: sp.id, displayId: sp.data().id,
+                                userName: `${sp.data().lastName} ${sp.data().firstName}`, userCountry: sp.data().country,
+                                type: 'deposit', amountUSD: plan.comm, amountFCFA: 0,
+                                operator: 'Parrainage', details: `Com. filleul(${this.currentUser.lastName})`,
+                                status: 'approved', timestamp: Date.now(), date: new Date().toLocaleString()
+                            });
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            },
+
+            async adminAction(reqId, action) {
+                const reqRef = doc(REQ_COL, reqId);
+                const req = this.requestList.find(r => r._id === reqId);
+                if (action === 'approve') {
+                    await updateDoc(reqRef, { status: 'approved' });
+                    const q = query(USERS_COL, where("id", "==", req.displayId));
+                    const snap = await getDocs(q);
+                    if (!snap.empty) {
+                        const uDoc = snap.docs[0];
+                        let newBal = uDoc.data().balance;
+                        if (req.type === 'deposit') newBal += req.amountUSD;
+                        if (req.type === 'withdraw') newBal -= req.amountUSD;
+                        await updateDoc(uDoc.ref, { balance: newBal });
+                    }
+                } else {
+                    await updateDoc(reqRef, { status: 'rejected' });
+                }
+            },
+
+            async toggleBlock(uid, current) {
+                await updateDoc(doc(USERS_COL, uid), { isBlocked: !current });
+            },
+
+            getStats() {
+                let received=0, withdrawn=0, fees=0, totalUserBal=0;
+                this.requestList.forEach(r => {
+                    if(r.status === 'approved') {
+                        if(r.type === 'deposit') received += r.amountFCFA;
+                        if(r.type === 'withdraw') {
+                            withdrawn += r.amountFCFA;
+                            fees += (r.amountFCFA / 0.875) - r.amountFCFA;
+                        }
+                    }
+                });
+                this.usersList.forEach(u => totalUserBal += (u.balance * 650));
+                return { received, withdrawn, fees, totalUserBal };
+            },
+            
+            logout() { location.reload(); }
+        };
+
+        /* --- INTERFACE --- */
+        const App = {
+            doLogin: async () => {
+                const id = document.getElementById('log-id').value;
+                const pass = document.getElementById('log-pass').value;
+                const res = await Store.login(id, pass);
+                if (res.success) window.Router.nav(res.type === 'admin' ? 'admin' : 'market');
+                else Utils.toast(res.msg, 'error');
+            },
+
+            doRegister: async () => {
+                const name = document.getElementById('reg-name').value;
+                const first = document.getElementById('reg-first').value;
+                const country = document.getElementById('reg-country').value;
+                const phone = document.getElementById('reg-phone').value;
+                const pass = document.getElementById('reg-pass').value;
+                const pin = document.getElementById('reg-pin').value;
+
+                if(!name || !phone || !pass || !pin) return Utils.toast('Champs requis', 'error');
+                const res = await Store.register({ lastName: name, firstName: first, country, phone, password: pass, pin });
+                if(res.success) window.Router.nav('market');
+                else Utils.toast(res.msg, 'error');
+            },
+
+            openDeposit: () => {
+                if(!Schedule.isOpen()) return Utils.toast('Fermé (Voir horaires)', 'error');
+                App.modal('Dépôt', Views.DepositForm(Store.currentUser.country)); 
+            },
+            openWithdraw: () => { 
+                if(!Schedule.isOpen()) return Utils.toast('Fermé (Voir horaires)', 'error');
+                App.modal('Retrait', Views.WithdrawForm(Store.currentUser.country)); 
+            },
+
+            submitDeposit: async (isAuto) => {
+                const amount = document.getElementById('dep-amount').value;
+                const op = document.getElementById('dep-op').value;
+                const num = document.getElementById('dep-num').value;
+                const msgId = !isAuto ? document.getElementById('dep-msg').value : 'Auto-API';
+                
+                if(Utils.calcFCFA(amount, Store.currentUser.country) < 2000) return Utils.toast('Min 2000 FCFA', 'error');
+                
+                await Store.createRequest('deposit', parseFloat(amount), Utils.calcFCFA(amount, Store.currentUser.country), op, num, isAuto ? 'API' : `ID: ${msgId}`);
+                App.closeModal();
+                
+                if(isAuto) {
+                    App.modal("Paiement en cours", `<div style="text-align:center;padding:20px"><div style="font-size:3rem">⏳</div><p>Validation API...</p><p class="text-xs text-muted">Ne quittez pas.</p></div>`);
+                    setTimeout(() => { App.closeModal(); Utils.toast('Demande envoyée'); }, 3000);
+                } else {
+                    Utils.toast('Envoyé à l\'admin');
+                }
+            },
+
+            submitWithdraw: async () => {
+                const amount = document.getElementById('wit-amount').value;
+                const pin = document.getElementById('wit-pin').value;
+                if(pin !== Store.currentUser.pin) return Utils.toast('PIN Incorrect', 'error');
+                if(parseFloat(amount) > Store.currentUser.balance) return Utils.toast('Solde insuffisant', 'error');
+                
+                await Store.createRequest('withdraw', parseFloat(amount), Utils.calcNetWithdraw(amount, Store.currentUser.country), document.getElementById('wit-op').value, document.getElementById('wit-num').value, 'Retrait');
+                App.closeModal();
+                Utils.toast('Retrait en attente');
+            },
+
+            showPlan: (id) => {
+                const p = PLANS.find(x => x.id === id);
+                App.modal(p.name, `<p class="text-muted mb-4">Coût : ${Utils.fmtUSD(p.price)}<br>Revenu/Jour : ${Utils.fmtUSD(p.price*p.dailyRate)}</p><button class="btn btn-accent" onclick="window.App.confirmInvest(${id})">Confirmer</button>`);
+            },
+
+            confirmInvest: async (id) => {
+                if(await Store.addInvestment(id)) { App.closeModal(); Utils.toast('Activé !'); }
+                else Utils.toast('Solde insuffisant', 'error');
+            },
+
+            // --- MODIFICATION: LIEN WHATSAPP UNIFIÉ POUR TOUS ---
+            getWhatsappLink: () => {
+                // Lien unique pour tout le monde (anciennement CM/GA)
+                return "https://whatsapp.com/channel/0029Vb6kPxh5a23vnUnYnO0l";
+            },
+
+            modal: (title, html) => {
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-body').innerHTML = html;
+                document.getElementById('global-modal').classList.add('open');
+            },
+            closeModal: () => { document.getElementById('global-modal').classList.remove('open'); },
+            
+            render: () => {
+                const h = location.hash.slice(1) || 'landing';
+                const app = document.getElementById('app');
+                if (Store.isAdmin) { app.innerHTML = Views.AdminDashboard(); return; }
+                if (!Store.currentUser && !['login','register','landing'].includes(h)) { window.Router.nav('login'); return; }
+                
+                const views = { landing: Views.Landing, login: Views.Login, register: Views.Register, market: Views.Market, profile: Views.Profile };
+                app.innerHTML = views[h] ? views[h]() : Views.Landing();
+            }
+        };
+
+        const Views = {
+            LogoHeader: () => `<div class="tx-logo-container animate-in"><svg width="100" height="100" viewBox="0 0 100 100" fill="none" style="margin:0 auto;display:block"><rect width="100" height="100" rx="20" fill="#1e293b"/><path d="M30 30H70M50 30V70" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/><path d="M70 70L30 30" stroke="white" stroke-width="8" stroke-linecap="round"/><circle cx="70" cy="30" r="10" fill="#DC2626"/></svg><h2 class="text-gradient" style="font-size:2.2rem;margin-top:15px">Trade-X</h2><p class="tx-slogan">"Avec Trade-X, ton argent travaille pour toi."</p></div>`,
+            
+            NavBar: (active) => `<nav class="nav-bar"><a onclick="window.Router.nav('market')" class="nav-item ${active==='market'?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Accueil</span></a><a onclick="window.Router.nav('profile')" class="nav-item ${active==='profile'?'active':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profil</span></a></nav>`,
+
+            Landing: () => `<div class="container flex-center animate-in" style="text-align:center">${Views.LogoHeader()}<div style="margin-bottom:40px"><h2 class="text-white" style="font-size:1.5rem;margin-bottom:5px">Faites fructifier</h2><h2 class="text-success" style="font-size:1.5rem;margin-bottom:20px">Votre Capital</h2></div><div style="width:100%"><button class="btn btn-accent mb-4" onclick="window.Router.nav('register')">Créer un compte</button><button class="btn btn-primary" onclick="window.Router.nav('login')">Se connecter</button></div></div>`,
+
+            Login: () => `<div class="container flex-center animate-in"><div style="width:100%">${Views.LogoHeader()}<h2 class="text-white mb-4 text-center">Connexion</h2><input type="text" id="log-id" class="input-field" placeholder="Nom ou Téléphone"><input type="password" id="log-pass" class="input-field" placeholder="Mot de passe"><button class="btn btn-accent mt-4" onclick="window.App.doLogin()">Se connecter</button><p class="text-center mt-4 text-sm text-muted" onclick="window.Router.nav('register')">Pas de compte ? S'inscrire</p></div></div>`,
+
+            Register: () => `<div class="container flex-center animate-in" style="padding-top:40px"><div style="width:100%">${Views.LogoHeader()}<h2 class="text-white mb-4 text-center">Inscription</h2><div class="grid-2 mb-2"><input type="text" id="reg-name" class="input-field" placeholder="Nom"><input type="text" id="reg-first" class="input-field" placeholder="Prénom"></div><select id="reg-country" class="input-field">${Object.entries(CEMAC_DATA).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select><input type="tel" id="reg-phone" class="input-field" placeholder="Votre Numéro"><input type="password" id="reg-pass" class="input-field" placeholder="Mot de passe"><div class="pin-box mb-4"><div class="text-muted text-sm mb-2">PIN Retrait (4 chiffres)</div><input type="tel" id="reg-pin" class="pin-input" maxlength="4" placeholder="0 0 0 0"></div><button class="btn btn-accent" onclick="window.App.doRegister()">S'inscrire</button><p class="text-center mt-4 text-sm text-muted" onclick="window.Router.nav('login')">Déjà inscrit ? Connexion</p></div></div>`,
+
+            Market: () => {
+                const items = PLANS.map(p => `<div class="market-item animate-in" onclick="window.App.showPlan(${p.id})"><div class="market-icon-box">${p.icon}</div><div style="flex:1"><div class="font-bold mb-1">${p.name}</div><div class="text-sm text-muted">${Utils.fmtUSD(p.price)} <span class="text-success">+${Utils.fmtUSD(p.price*p.dailyRate)}/j</span></div></div><div class="market-badge">+${(p.dailyRate*100).toFixed(1)}%</div></div>`).join('');
+                return `<div class="container"><div class="flex-between mb-4"><div class="flex-center gap-2" style="gap:10px"><div style="width:32px;height:32px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center">📈</div><h2 class="text-white">Trade-X</h2></div><div class="text-sm text-muted">${Store.currentUser.lastName}</div></div><div style="padding-bottom:20px">${items}</div>${Views.NavBar('market')}</div>`;
+            },
+
+            Profile: () => {
+                const u = Store.currentUser;
+                const country = CEMAC_DATA[u.country];
+                const myTx = Store.requestList.filter(r => r.displayId === u.id);
+                const referrals = Store.usersList.filter(user => user.sponsorId === u.id);
+                const comms = myTx.filter(t => t.operator === 'Parrainage').reduce((acc, curr) => acc + curr.amountUSD, 0);
+                const investments = myTx.filter(t => t.type === 'investment');
+
+                const txHtml = myTx.length ? myTx.map(tx => {
+                    let color='white', status='En attente', statusClass='status-pending';
+                    if (tx.type==='deposit') { color='var(--success)'; }
+                    if (tx.type==='withdraw') { color='var(--text-main)'; }
+                    if (tx.status==='approved') { status='Succès'; statusClass='status-approved'; }
+                    if (tx.status==='rejected') { status='Refusé'; statusClass='status-rejected'; }
+                    return `<div class="tx-item animate-in"><div><div class="font-bold text-sm">${tx.details}</div><div class="text-xs text-muted">${tx.date} <span class="status-badge ${statusClass}">${status}</span></div></div><div style="color:${color}; font-weight:bold;">${Utils.fmtUSD(tx.amountUSD)}</div></div>`;
+                }).join('') : '<div class="text-center text-muted text-sm">Aucune transaction</div>';
+
+                const invHtml = investments.length ? investments.map(inv => `<div class="flex-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span class="font-bold text-sm">${inv.details.replace('Invest: ','')}</span><span class="text-success text-xs">Actif</span></div>`).join('') : '<div class="text-xs text-muted text-center">Aucun investissement</div>';
+
+                const refList = referrals.length ? referrals.map(r => `<div class="flex-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)"><span class="font-bold text-sm">${r.lastName} ${r.firstName}</span><span class="text-muted text-xs">${r.id}</span></div>`).join('') : '<div class="text-xs text-muted text-center">Aucun filleul</div>';
+
+                const isOpen = Schedule.isOpen();
+                const btnStyle = isOpen ? 'background:white;color:#0f172a' : 'background:#333;color:#888;cursor:not-allowed';
+                const lockIcon = isOpen ? '' : '🔒 ';
+
+                return `<div class="container"><h2 class="text-white mb-4">Profil</h2><div class="profile-card animate-in"><div class="flex-between" style="align-items:flex-start"><span class="text-sm text-muted">${country.name}</span><img src="https://img.icons8.com/color/48/000000/sim-card-chip.png" width="30" style="opacity:0.8"/></div><div class="text-center my-4"><div class="pc-main-bal">${Utils.fmtUSD(u.balance)}</div><div class="text-muted text-xs mt-2">≈ ${Utils.fmtFCFA(Utils.calcFCFA(u.balance, u.country))}</div></div><div class="flex-between" style="align-items:flex-end"><div class="font-bold text-sm">${u.firstName} ${u.lastName}</div><div class="text-xs text-muted">${u.id}</div></div></div><div class="grid-2 mb-4 animate-in"><button class="btn" style="${btnStyle}" onclick="${isOpen ? 'window.App.openDeposit()' : ''}">${lockIcon}Dépôt</button><button class="btn" style="${btnStyle};border:1px solid #555" onclick="${isOpen ? 'window.App.openWithdraw()' : ''}">${lockIcon}Retrait</button></div><a href="${window.App.getWhatsappLink()}" target="_blank" class="btn btn-whatsapp animate-in" style="text-decoration:none">Rejoindre le groupe WhatsApp</a><div class="glass-card animate-in"><h3 class="font-bold mb-2">Vos Investissements</h3>${invHtml}</div><div class="glass-card animate-in"><div class="flex-between mb-2"><h3 class="font-bold">Parrainage</h3><button class="btn-primary btn-sm" onclick="window.Utils.toast('Lien copié')">Copier Lien</button></div><div class="grid-2 mb-2" style="background:rgba(255,255,255,0.03);padding:10px;border-radius:12px"><div class="text-center"><div class="text-xs text-muted">GAINS</div><div class="font-bold text-success">${Utils.fmtUSD(comms)}</div></div><div class="text-center"><div class="text-xs text-muted">FILLEULS</div><div class="font-bold text-white">${referrals.length}</div></div></div><div style="max-height:150px;overflow-y:auto">${refList}</div></div><div class="glass-card animate-in"><h3 class="font-bold mb-4">Historique</h3><div style="max-height:300px;overflow-y:auto">${txHtml}</div></div><button class="btn btn-outline mb-4" onclick="window.Store.logout()">Déconnexion</button>${Views.NavBar('profile')}</div>`;
+            },
+
+            AdminDashboard: () => {
+                const stats = Store.getStats();
+                const pending = Store.requestList.filter(r => r.status === 'pending');
+                return `<div class="container"><div class="flex-between mb-4"><h2 class="text-gradient">Admin</h2><button class="btn-sm btn-outline" onclick="window.Store.logout()">Quitter</button></div><div class="grid-2 mb-4"><div class="admin-stat-card"><div class="text-xs text-muted">Total</div><div class="font-bold text-primary">${Utils.fmtFCFA(stats.totalUserBal)}</div></div><div class="admin-stat-card"><div class="text-xs text-muted">Dépôts</div><div class="font-bold text-success">${Utils.fmtFCFA(stats.received)}</div></div><div class="admin-stat-card"><div class="text-xs text-muted">Retraits</div><div class="font-bold text-white">${Utils.fmtFCFA(stats.withdrawn)}</div></div><div class="admin-stat-card"><div class="text-xs text-muted">Frais</div><div class="font-bold text-warning">${Utils.fmtFCFA(stats.fees)}</div></div></div><div class="glass-card"><h3 class="font-bold mb-2">En attente (${pending.length})</h3>${pending.map(r => `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.1)"><div class="flex-between"><span class="font-bold text-sm">${r.type.toUpperCase()}</span><span class="text-xs text-muted">${r.userName}</span></div><div class="text-sm">${Utils.fmtUSD(r.amountUSD)} <span class="text-warning">➡ ${Utils.fmtFCFA(r.amountFCFA)}</span></div><div class="text-xs text-muted mb-2">${r.details}</div><div class="grid-2"><button class="btn-sm btn-accent" onclick="window.Store.adminAction('${r._id}', 'approve')">Valider</button><button class="btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="window.Store.adminAction('${r._id}', 'reject')">Refuser</button></div></div>`).join('')}</div><div class="glass-card"><h3 class="font-bold mb-2">Utilisateurs (${Store.usersList.length})</h3><div style="max-height:400px;overflow-y:auto"><table class="admin-table"><thead><tr><th>Infos</th><th>Solde</th><th>Action</th></tr></thead><tbody>${Store.usersList.map(u=>`<tr><td><div class="font-bold">${u.lastName}</div><div class="text-xs text-muted">${u.phone}</div></td><td>${Utils.fmtUSD(u.balance)}</td><td><button class="btn-sm btn-outline" style="${u.isBlocked?'background:var(--danger)':''}" onclick="window.Store.toggleBlock('${u._id}',${u.isBlocked})">${u.isBlocked?'DÉBLOQUER':'BLOQUER'}</button></td></tr>`).join('')}</tbody></table></div></div></div>`;
+            },
+
+            DepositForm: (countryCode) => {
+                const ops = CEMAC_DATA[countryCode].operators.map(o => `<option value="${o}">${o}</option>`).join('');
+                // Modification : Suppression de GA, seul CM a le mode auto maintenant
+                const isAuto = ['CM'].includes(countryCode);
+                return `<div class="alert-box ${isAuto ? 'alert-info' : 'alert-danger'}">${isAuto ? 'Mode Auto.' : 'Attention : Envoyez au 062371456 (Moov GA) avant.'}</div><select id="dep-op" class="input-field">${ops}</select><input type="tel" id="dep-num" class="input-field" placeholder="Numéro"><input type="number" id="dep-amount" class="input-field" placeholder="Montant USD" oninput="document.getElementById('dep-convert').innerText = window.Utils.fmtFCFA(window.Utils.calcFCFA(this.value, '${countryCode}'))"><div class="text-center text-success font-bold mb-4" id="dep-convert">0 FCFA</div>${!isAuto ? '<input type="text" id="dep-msg" class="input-field" placeholder="ID Transaction">' : ''}<button class="btn btn-accent" onclick="window.App.submitDeposit(${isAuto})">Confirmer</button>`;
+            },
+
+            WithdrawForm: (countryCode) => {
+                const ops = CEMAC_DATA[countryCode].operators.map(o => `<option value="${o}">${o}</option>`).join('');
+                return `<select id="wit-op" class="input-field">${ops}</select><input type="tel" id="wit-num" class="input-field" placeholder="Numéro"><input type="number" id="wit-amount" class="input-field" placeholder="Montant USD" oninput="document.getElementById('net-recevoir').innerText = window.Utils.fmtFCFA(window.Utils.calcNetWithdraw(this.value, '${countryCode}'))"><div class="flex-between text-sm mb-4"><span class="text-success">Net :</span><span class="font-bold" id="net-recevoir">0 FCFA</span></div><input type="password" id="wit-pin" class="input-field" style="text-align:center;letter-spacing:5px" maxlength="4" placeholder="PIN"><button class="btn btn-accent" onclick="window.App.submitWithdraw()">Confirmer</button>`;
+            }
+        };
+
+        const Router = { nav: (route) => { location.hash = route; App.render(); } };
+
+        // EXPOSE GLOBAL
+        window.Store = Store; window.App = App; window.Router = Router; window.Utils = Utils;
+        Store.init();
+    </script>
+</body>
+</html>
+
